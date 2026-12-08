@@ -1,28 +1,24 @@
-describe("About page", () => {
-	it("should have a correct title on about page", async () => {
-		await browser.url("/about");
+const AboutPage = require("../po/pages/about.page");
+const aboutPage = new AboutPage();
 
+describe("About page", () => {
+	beforeEach(async () => {
+		await aboutPage.open();
+	});
+
+	it("should have a correct title on about page", async () => {
 		await expect(browser).toHaveTitle("About Us | Coffee Recipes");
 	});
 
 	it("should display the main heading on about page", async () => {
-		await browser.url("/about");
-
-		const heading = await $("h1");
-
-		await expect(heading).toBeDisplayed();
-		await expect(heading).toHaveText("Coffee Recipes Project");
+		await expect(aboutPage.heading).toBeDisplayed();
+		await expect(aboutPage.heading).toHaveText("Coffee Recipes Project");
 	});
 
 	it("should navigate to TypeScript website", async () => {
-		await browser.url("/about");
-
 		const originalHandle = await browser.getWindowHandle();
-		const typescriptLink = await $(
-			"a[href='https://www.typescriptlang.org/']",
-		);
 
-		await typescriptLink.click();
+		await aboutPage.clickTypescriptLink();
 
 		await browser.waitUntil(
 			async () => (await browser.getWindowHandles()).length === 2,

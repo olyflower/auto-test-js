@@ -1,46 +1,41 @@
-describe("Home page", () => {
-	it("should have a correct title on home page", async () => {
-		await browser.url("/");
+const HomePage = require("../po/pages/home.page");
+const homePage = new HomePage();
 
+describe("Home page", () => {
+	beforeEach(async () => {
+		await homePage.open();
+	});
+
+	it("should have a correct title on home page", async () => {
 		await expect(browser).toHaveTitle("Coffee Recipes");
 	});
 
 	it("should display the main heading", async () => {
-		await browser.url("/");
-
-		const heading = await $("h1");
-
-		await expect(heading).toBeDisplayed();
-		await expect(heading).toHaveText(
+		await expect(homePage.heading).toBeDisplayed();
+		await expect(homePage.heading).toHaveText(
 			"Welcome to the world of coffee flavors!",
 		);
 	});
 
 	it("should follow from home page to recipes on button Explore recipes", async () => {
-		await browser.url("/");
-
-		const button = await $("//a[normalize-space()='Explore Recipes']");
-
-		await button.click();
-
+		await homePage.clickExploreRecipes();
 		await expect(browser).toHaveUrl(expect.stringContaining("/recipes"));
 	});
 
 	it("should change theme dark/light", async () => {
-		await browser.url("/");
-
-		const html = await $("html");
-		const themeButton = await $("[aria-label='Toggle Theme']");
+		const html = homePage.html;
 
 		await expect(html).toHaveAttribute(
 			"data-theme",
 			expect.stringMatching(/^(dark|light)$/),
 		);
+
 		const initialTheme = await html.getAttribute("data-theme");
 
-		await themeButton.click();
+		await homePage.toggleTheme();
 
 		const expectedTheme = initialTheme === "dark" ? "light" : "dark";
+
 		await expect(html).toHaveAttribute("data-theme", expectedTheme);
 	});
 });
@@ -48,7 +43,7 @@ describe("Home page", () => {
 describe("Mobile navigation", () => {
 	beforeEach(async () => {
 		await browser.setWindowSize(375, 1125);
-		await browser.url("/");
+		await homePage.open();
 	});
 
 	afterEach(async () => {
@@ -56,19 +51,12 @@ describe("Mobile navigation", () => {
 	});
 
 	it("should display the burger menu button on mobile", async () => {
-		const menuButton = await $("[aria-label='Toggle menu']");
-
-		await expect(menuButton).toBeDisplayed();
+		await expect(homePage.menuButton).toBeDisplayed();
 	});
 
 	it("should open mobile menu on burger click", async () => {
-		const menuButton = await $("[aria-label='Toggle menu']");
-		await menuButton.click();
-
-		const mobileMenu = await $(
-			"[class*='MobMenu-module'][class*='__menu']",
-		);
-		await expect(mobileMenu).toBeDisplayed();
-		await expect(mobileMenu.$("a=About")).toBeDisplayed();
+		await homePage.clickMenuButton();
+		await expect(homePage.mobileMenuElement).toBeDisplayed();
+		await expect(homePage.aboutLink).toBeDisplayed();
 	});
 });
