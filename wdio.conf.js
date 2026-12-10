@@ -1,4 +1,3 @@
-const { existsSync, mkdirSync } = require("fs");
 const allure = require("allure-commandline");
 
 exports.config = {
@@ -23,7 +22,7 @@ exports.config = {
 	// The path of the spec files will be resolved relative from the directory of
 	// of the config file unless it's absolute.
 	//
-	specs: ["./src/specs/**/*.js"],
+	specs: ["./src/features/**/*.feature"],
 	// Patterns to exclude.
 	exclude: [
 		// 'path/to/excluded/files'
@@ -119,7 +118,6 @@ exports.config = {
 	//
 	// Make sure you have the wdio adapter package for the specific framework installed
 	// before running any tests.
-	framework: "mocha",
 	strictSelectors: false,
 
 	//
@@ -142,15 +140,14 @@ exports.config = {
 			{
 				outputDir: "allure-results",
 				disableWebdriverStepsReporting: true,
-				disableWebdriverScreenshotsReporting: true,
+				disableWebdriverScreenshotsReporting: false,
 			},
 		],
 	],
 
-	// Options to be passed to Mocha.
-	// See the full list at http://mochajs.org/
-	mochaOpts: {
-		ui: "bdd",
+	framework: "cucumber",
+	cucumberOpts: {
+		require: ["./src/step-definitions/**/*.js"],
 		timeout: 60000,
 	},
 
@@ -248,21 +245,6 @@ exports.config = {
 	 * @param {boolean} result.passed    true if test has passed, otherwise false
 	 * @param {object}  result.retries   information about spec related retries, e.g. `{ attempts: 0, limit: 0 }`
 	 */
-
-	afterTest: async function (test, _, { error }) {
-		if (error) {
-			const dirPath = "./artifacts/screenshots/";
-
-			if (!existsSync(dirPath)) {
-				mkdirSync(dirPath, { recursive: true });
-			}
-			const browserName = browser.capabilities.browserName;
-			const safeTitle = test.title.replace(/\W+/g, "_");
-			const filename = `${browserName}_${safeTitle}_${Date.now()}.png`;
-
-			await browser.saveScreenshot(`${dirPath}${filename}`);
-		}
-	},
 
 	/**
 	 * Hook that gets executed after the suite has ended
